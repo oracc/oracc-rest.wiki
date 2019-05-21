@@ -1,10 +1,19 @@
 A page listing random tips for running and understanding ElasticSearch.
 
-## Explaining queries
+### Reading queries from files
+
+Having to write the query on the command line quickly becomes very difficult! It's easier to put the query body (as JSON) in a file, and give the remaining arguments in the command-line call to `curl`.
+
+To then read the query from a file, use the `--data-binary "@filename"` syntax (`--data-binary` preserves newlines, compared to `--data`). You must also set the `content-type` to JSON, or it will not be understood.
+
+For example:
+```bash
+curl "localhost:9200/oracc/_validate/query" -XGET --data-binary "@es_query" -H "Content-Type: application/json"
+```
+
+### Explaining queries
 
 ES has a [`_validate` endpoint](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-validate.html), which checks whether a query is valid or not. It also accepts an `explain` parameter, which, if true, will give a description of what (Lucene?) query is actually being run. This can be very helpful when experimenting with different query types or parameters.
-
-To read the query from a file, use the `--binary-data "@filename"` syntax (`--binary-data` preserves line changes, compared to `--data`). You must also set the `content-type` to JSON, or it will not be understood.
 
 For example, if the file `es_query` contains the query description:
 
@@ -33,7 +42,7 @@ For example, if the file `es_query` contains the query description:
 }
 ```
 
-then running
+then running (see section above for parameter details)
 
 ```bash
 curl "localhost:9200/oracc/_validate/query?explain=true&pretty" -XGET --data-binary "@es_query" -H "Content-Type: application/json"
